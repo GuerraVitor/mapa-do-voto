@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mapa do voto</title>
-<meta name="description" content="Votação para vereador em Nova Iguaçu em 2024: mapa por candidato, comparação e simulador de cadeiras.">
+<meta name="description" content="Planejamento de campanha para vereador em Nova Iguaçu com dados de 2024: mapa por candidato, perfil de cada local de votação, plano por dias e simulador de cadeiras.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -22,8 +22,8 @@ header .in,main{max-width:1240px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}.top h1{font-size:16px;font-weight:700}.top span{color:#b9d5da}
 .pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffffff14;border-radius:14px;padding:10px 12px;margin-top:10px;color:#fff}
 .pick:hover{background:#ffffff22}.pick b{display:block;font-size:20px;line-height:1.2;font-weight:700}.pick span{flex:1}.pick small{color:#c5dde1;display:block}.pick em{font-style:normal;font-weight:600;font-size:14px;background:#fff;color:#06363f;border-radius:99px;padding:7px 13px;flex:none}
-nav{position:fixed;inset:auto 0 0;z-index:1200;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
-nav button{display:grid;justify-items:center;gap:2px;padding:8px 4px 9px;font-size:13px;font-weight:600;color:var(--mut)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;inset:auto 0 0;z-index:1200;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:grid;justify-items:center;gap:2px;padding:8px 0 9px;font-size:13px;font-weight:600;color:var(--mut)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected=true]{color:var(--a)}
 @media(min-width:900px){nav{position:static;border:0;background:var(--band);padding:0 max(16px,calc((100vw - 1240px)/2));display:flex;gap:6px}nav button{display:flex;align-items:center;gap:8px;font-size:16px;color:#b9d5da;padding:10px 18px 12px;border-bottom:4px solid #0000}nav button[aria-selected=true]{color:#fff;border-color:var(--b)}header{padding-bottom:8px}header .in{display:flex;gap:28px;align-items:center;justify-content:space-between}.top{display:block}.top h1{font-size:22px}.pick{max-width:520px;margin:0}}
 </style>
@@ -31,6 +31,8 @@ nav button[aria-selected=true]{color:var(--a)}
 <button class="pick" id="pick"><span><small id="pMeta">Carregando os votos…</small><b id="pName">&nbsp;</b></span><em>Trocar</em></button></div></header>
 <nav role="tablist" aria-label="Telas">
 <button role="tab" id="t-mapa" data-t="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3A7 7 0 0 1 19 9.700C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.700" r="2.500"/></svg>Território</button>
+<button role="tab" id="t-locais" data-t="locais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM9 10V4h6v6M9 15h6"/></svg>Locais</button>
+<button role="tab" id="t-plano" data-t="plano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17H5zM8.500 9l1.500 1.500L12.500 8M8.500 15.500L10 17l2.500-2.500M15 9.500h1.500M15 16h1.500"/></svg>Plano</button>
 <button role="tab" id="t-disputa" data-t="disputa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Disputa</button>
 <button role="tab" id="t-cadeiras" data-t="cadeiras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v9h10V4M5 13h14v4H5zM7 17v4M17 17v4"/></svg>Cadeiras</button></nav>
 
@@ -38,7 +40,11 @@ nav button[aria-selected=true]{color:var(--a)}
 main{padding:0 0 calc(92px + env(safe-area-inset-bottom))}
 #stage{position:relative;background:var(--sea)}#map{height:46vh;height:46svh;min-height:300px;background:var(--sea);font:inherit;z-index:0;cursor:pointer}
 .land{fill:var(--land);stroke:var(--a);stroke-opacity:.55;stroke-width:1.5}.out{fill:none;stroke:var(--line);stroke-width:1.5}
-.pt{fill:var(--a);fill-opacity:.72;stroke:var(--bg);stroke-width:1.5}.pt.r{fill:var(--b)}.pt.z{fill:var(--mut);fill-opacity:.35;stroke:none}.pt.on{stroke:var(--ink);stroke-width:3;fill-opacity:1}
+.pt{fill:var(--a);fill-opacity:.72;stroke:var(--bg);stroke-width:1.5}.pt.r{fill:var(--b)}.pt.z{fill:var(--mut);fill-opacity:.35;stroke:none}.pt.k{fill:var(--ink);fill-opacity:.75;stroke-width:1}.pt.dim{opacity:.28}.pt.on{fill:var(--b);stroke:var(--ink);stroke-width:3;fill-opacity:1;opacity:1}
+.ar{fill:var(--a);fill-opacity:0;stroke:var(--bg);stroke-width:0;pointer-events:none}.ar.s{stroke-width:1}.ar.q0{fill-opacity:.07}.ar.q1{fill-opacity:.2}.ar.q2{fill-opacity:.36}.ar.q3{fill-opacity:.54}.ar.q4{fill-opacity:.78}.ar.d{fill-opacity:.5}.ar.c{fill:var(--b);fill-opacity:.5}.ar.b{fill:var(--mut);fill-opacity:.2}.ar.on{stroke:var(--ink);stroke-width:3.5}
+.pin{display:grid;place-items:center;width:28px!important;height:28px!important;margin:-14px 0 0 -14px!important;border-radius:50%;background:var(--btn);color:var(--btni);font:700 14px/1 Figtree,sans-serif;border:2px solid var(--bg);pointer-events:none}.pin.h{background:var(--b);color:#fff}
+#layb{position:absolute;left:10px;top:10px;z-index:500;max-width:calc(100% - 76px)}#lay{height:44px;width:100%;border:0;border-radius:12px;background:var(--bg);padding:0 12px;font-weight:600;font-size:15px;box-shadow:0 1px 6px #0003}
+.sw{display:flex;gap:2px;margin:3px 0 1px}.sw i{height:10px;width:22px;background:var(--a)}.cl{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.cl.d{background:var(--a)}.cl.c{background:var(--b)}.cl.b{background:var(--mut);opacity:.6}
 .lb{white-space:nowrap;color:var(--ink);font-size:13px;font-weight:600;line-height:1;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 5px var(--land);pointer-events:none}.lb span{position:absolute;transform:translate(-50%,-50%)}.lb.o{color:var(--mut);font-weight:500;text-shadow:none}
 .leaflet-bar,.leaflet-touch .leaflet-bar{border:0;box-shadow:0 1px 6px #0003;border-radius:12px;overflow:hidden}.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--bg);color:var(--ink);border-color:var(--line)}.leaflet-bar a:hover,.leaflet-bar a.leaflet-disabled{background:var(--soft);color:var(--ink)}
 #fit{position:absolute;right:10px;bottom:10px;z-index:500;background:var(--bg);border-radius:12px;padding:0 14px;font-weight:600;font-size:14px;box-shadow:0 1px 6px #0003}
@@ -55,7 +61,7 @@ main{padding:0 0 calc(92px + env(safe-area-inset-bottom))}
 .cta{background:var(--btn);color:var(--btni);border-radius:12px;padding:0 18px;font-weight:700}.ghost{background:var(--soft);border-radius:12px;padding:0 14px;font-weight:600}
 @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);padding:0 0 48px}#stage{position:sticky;top:0;height:calc(100vh - 150px);min-height:520px;align-self:start}#map{height:100%}#panel{padding:28px 20px 0 32px}}
 </style>
-<main><section id="stage"><div id="mapbox" style="height:100%"><div id="map" role="application" aria-label="Mapa dos locais de votação"></div><div id="leg"></div><button id="fit">Ver cidade</button></div>
+<main><section id="stage"><div id="mapbox" style="height:100%"><div id="map" role="application" aria-label="Mapa dos locais de votação"></div><div id="layb" hidden><select id="lay" aria-label="O que o mapa mostra"></select></div><div id="leg"></div><button id="fit">Ver cidade</button></div>
 <style>
 #hemi{padding:18px 16px 14px;text-align:center}#hemi svg{width:100%;max-width:560px;display:block;margin:auto;overflow:visible}#hemi circle{fill:var(--land);stroke:var(--mut);stroke-width:1}#hemi circle.p{fill:var(--a);stroke:none}#hemi circle.n{fill:var(--b);stroke:none}#hemi text{fill:var(--ink);text-anchor:middle;font-weight:800}#hemi .k{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:10px}#hemi .k i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
 @media(min-width:900px){#hemi{display:grid;align-content:center;height:100%}}
@@ -74,6 +80,12 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-w
 .box{background:var(--soft);border-radius:16px;padding:16px;margin-top:20px}.res{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ch button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:left;font-size:15px;line-height:1.3}
 .sq{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.sq i{width:11px;height:11px;border-radius:50%;background:var(--a)}.sq i.n{background:var(--b)}.sq i.l{background:none;border:2px solid var(--b)}
+.back{font-weight:600;color:var(--a);padding:0;margin:-8px 0 2px}.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.act>*{display:flex;align-items:center;justify-content:center;min-height:50px;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:6px 10px;line-height:1.2}.act .ghost{color:var(--ink)}
+.inp{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two label,.fld{display:block;font-size:14px;font-weight:600}.two .inp,.fld .inp{margin-top:4px;font-weight:400}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;border-bottom:1px solid var(--line)}.lr .row{border:0}.add{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:24px;line-height:1;justify-self:end;font-weight:500}.add[aria-pressed=true]{background:var(--btn);color:var(--btni);font-size:18px}
+.pf{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0;font-size:15px}.pf .tr{position:relative;height:14px}.pf .tr .bar{margin:0;height:14px}.pf .tr u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 1.5px var(--bg)}.pf>span:last-child{text-align:right;white-space:nowrap}.pf small{color:var(--mut)}
+.day{margin-top:26px}.day>.h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pc{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}.pc .t{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:10px;align-items:start}.num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--btn);color:var(--btni);font-weight:700;font-size:15px}.pc .t button.n{text-align:left;padding:0;min-height:30px;font-weight:700;line-height:1.3}.pc .g{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:10px}
+a{color:var(--a)}.scr{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mut);font-weight:600}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
 footer{margin-top:36px;padding:16px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 </style>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
@@ -84,7 +96,7 @@ footer{margin-top:36px;padding:16px 0;border-top:1px solid var(--line);color:var
 const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('pt-BR'),f=n=>nf.format(n),pc=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pl=(n,a,b)=>f(n)+' '+(Math.abs(n)===1?a:b);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const SEATS=23;let L,C,LEG,GEO,K={},PART={},TOT=0,st={c:'12345',r:null,adj:{}},tab='mapa',mode='top',all=false,map,pts=[],labels,BA=[],BASE;
+const SEATS=23;let L,C,LEG,GEO,PF,SEC=null,K={},PART={},TOT=0,st={c:'12345',r:null,adj:{},l:null,pl:{}},tab='mapa',mode='top',all=false,map,pts=[],ars=[],pins,labels,BA=[],BASE;
 
 /* ---------- cálculo das cadeiras (quociente + sobras 80/20) ---------- */
 function sim(adj){
@@ -115,10 +127,10 @@ function mkMap(){
   map=L0.map('map',{zoomControl:false,attributionControl:false,minZoom:10,maxZoom:16,zoomSnap:.25,bounceAtZoomLimits:false});
   L0.control.zoom({position:'topright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
   GEO.forEach(g=>L0.polygon(g.c,{className:g.n==='Nova Iguaçu'?'land':'out',interactive:false}).addTo(map));
-  labels=L0.layerGroup().addTo(map);map.fitBounds(L0.latLngBounds(L.map(l=>[l.y,l.x])),{padding:[20,20]});
+  ars=PF.map(q=>L0.polygon(q.p,{className:'ar',interactive:false,smoothFactor:0}).addTo(map));pins=L0.layerGroup().addTo(map);labels=L0.layerGroup().addTo(map);map.fitBounds(L0.latLngBounds(L.map(l=>[l.y,l.x])),{padding:[20,20]});
   pts=L.map(l=>L0.circleMarker([l.y,l.x],{radius:3,interactive:false,className:'pt z'}).addTo(map));
   const near=(e,lim)=>{let b=-1,bd=1e9;pts.forEach((m,i)=>{const p=map.latLngToContainerPoint(m.getLatLng()),r=m.getRadius(),d=Math.max(0,p.distanceTo(e.containerPoint)-r)+r/100;if(d<bd){bd=d;b=i}});return bd<=lim?b:-1};
-  map.on('click',e=>{const i=near(e,20);if(i>=0)local(i)});
+  map.on('click',e=>{let i=near(e,20);if(i<0){let bd=1e9;const p=e.latlng;if(!inCity(p))return;L.forEach((l,j)=>{const d=km(l,{y:p.lat,x:p.lng});if(d<bd){bd=d;i=j}})}nav('local-'+i)});
   const tip=L0.tooltip({className:'tip',direction:'top',offset:[0,-8]});
   if(matchMedia('(hover:hover)').matches){map.on('mousemove',e=>{const i=near(e,8);if(i<0){map.closeTooltip(tip);return}tip.setLatLng(pts[i].getLatLng()).setContent(esc(L[i].n)+'<br>'+(tab==='disputa'?esc(K[st.c].n)+': '+f(K[st.c].v[i])+'<br>'+esc(K[st.r].n)+': '+f(K[st.r].v[i]):pl(K[st.c].v[i],'voto','votos')));map.openTooltip(tip)});map.on('mouseout',()=>map.closeTooltip(tip))}
   map.on('zoomend moveend',names);new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'))}
@@ -126,10 +138,10 @@ function names(){labels.clearLayers();const used=[],sz=map.getSize();
   const put=(n,ll,cl)=>{const p=map.latLngToContainerPoint(ll),w=n.length*3.7+6;if(p.x<w||p.x>sz.x-w||p.y<12||p.y>sz.y-12)return;if(used.some(u=>Math.abs(u.x-p.x)<u.w+w&&Math.abs(u.y-p.y)<19))return;used.push({x:p.x,y:p.y,w});L0.marker(ll,{interactive:false,keyboard:false,icon:L0.divIcon({className:'lb '+cl,html:'<span>'+esc(n)+'</span>',iconSize:[0,0]})}).addTo(labels)};
   const lim=map.getZoom()<11.5?9:map.getZoom()<12.5?20:99;BA.slice(0,lim).forEach(b=>put(b.n,[b.y,b.x],''));
   if(map.getZoom()<12.5)GEO.forEach(g=>{if(g.n==='Nova Iguaçu')return;const b=L0.latLngBounds(g.c).getCenter();put(g.n,b,'o')})}
-function paint(){const c=K[st.c],r=K[st.r],two=tab==='disputa',s=c.v.map((v,i)=>two?v+r.v[i]:v),mx=Math.max(...s);
+function paint(){const P=tab==='locais'||tab==='plano';$('layb').hidden=!P;pins.clearLayers();if(P)return paintP();ars.forEach(a=>a.getElement()?.setAttribute('class','ar'));const c=K[st.c],r=K[st.r],two=tab==='disputa',s=c.v.map((v,i)=>two?v+r.v[i]:v),mx=Math.max(...s);
   pts.forEach((m,i)=>{const v=s[i],e=m.getElement();m.setRadius(v?3+19*Math.sqrt(v/mx):2.5);if(e)e.setAttribute('class','pt'+(!v||(two&&c.v[i]===r.v[i])?' z':two&&r.v[i]>c.v[i]?' r':''))});
   [...pts.keys()].sort((a,b)=>s[b]-s[a]).forEach(i=>pts[i].bringToFront());
-  $('leg').innerHTML=two?`<span class="dot"></span>${esc(c.n)}<br><span class="dot r"></span>${esc(r.n)}`:'Círculo maior, mais votos.<br>Toque para ver o local.'}
+  $('leg').innerHTML=two?`<span class="dot"></span>${esc(c.n)}<br><span class="dot r"></span>${esc(r.n)}`:'Círculo maior, mais votos.<br>Toque para abrir o local.'}
 function focus(ix){if(ix.length)map.fitBounds(L0.latLngBounds(ix.map(i=>[L[i].y,L[i].x])),{padding:[36,36],maxZoom:14.5})}
 function home(){const c=K[st.c],o=[...c.v.keys()].sort((a,b)=>c.v[b]-c.v[a]);let s=0,k=[];for(const i of o){k.push(i);s+=c.v[i];if(s>=c.t*.8)break}focus(k)}
 
@@ -176,12 +188,92 @@ function hemi(S,c){const R=[[130,10],[92,8],[54,5]],P=[];R.forEach(([r,n])=>{for
   $('hemi').innerHTML=`<div><svg viewBox="0 0 320 172" role="img" aria-label="23 cadeiras, ${seat.filter(k=>k.p===c.p).length} do ${esc(c.p)}">${P.map((p,i)=>{const k=seat[i];return k?`<circle cx="${p.x}" cy="${p.y}" r="13" class="${BASE.el.has(k.k)?k.p===c.p?'p':'':'n'}"><title>${esc(k.n)}, ${esc(k.p)}</title></circle>`:''}).join('')}<text x="160" y="152" font-size="30">${seat.length}</text><text x="160" y="169" font-size="12" style="font-weight:600">cadeiras</text></svg><div class="k"><span><i style="background:var(--a)"></i>${esc(c.p)}</span><span><i style="background:var(--land);outline:1px solid var(--mut)"></i>Outros partidos</span><span><i style="background:var(--b)"></i>Entrou na simulação</span></div></div>`}
 const foot=(x='')=>`<footer>${x?x+'<br>':''}Dados públicos do TSE, eleição de 06/10/2024. O bairro é o do local de votação, não o da casa do eleitor.</footer>`;
 
+
+/* ---------- planejamento ---------- */
+const AG=['16 a 24','25 a 34','35 a 44','45 a 59','60 a 69','70 ou mais'],ES=['Até fund. incompleto','Fund. completo','Médio completo','Superior completo'],OB={d:'Defender',c:'Crescer',b:'Abrir'};
+const CITY={},OBT={d:'o candidato já é forte aqui, mais de 1,5 vez a média dele na cidade',c:'está perto da média dele na cidade',b:'está bem abaixo da média dele na cidade'};
+const AUD={t:['Todos os eleitores',()=>1],j:['Jovens, 16 a 34',i=>PF[i].f[0]+PF[i].f[1]],i:['60 anos ou mais',i=>PF[i].f[4]+PF[i].f[5]],m:['Mulheres',i=>PF[i].m],s:['Com ensino superior',i=>PF[i].e[3]]};
+const km=(a,b)=>Math.hypot((a.y-b.y)*110.6,(a.x-b.x)*102.6),kmf=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1})+' km';
+function inCity(p){const c=GEO.find(g=>g.n==='Nova Iguaçu').c;let k=false;for(let i=0,j=c.length-1;i<c.length;j=i++)if((c[i][0]>p.lat)!==(c[j][0]>p.lat)&&p.lng<(c[j][1]-c[i][1])*(p.lat-c[i][0])/(c[j][0]-c[i][0])+c[i][1])k=!k;return k}
+function prep(){const E=L.reduce((a,l)=>a+l.e,0),w=g=>L.reduce((a,l,i)=>a+l.e*g(i),0)/E;CITY.f=AG.map((_,k)=>w(i=>PF[i].f[k]));CITY.e=ES.map((_,k)=>w(i=>PF[i].e[k]));CITY.m=w(i=>PF[i].m);CITY.ab=1-PF.reduce((a,q)=>a+q.c,0)/PF.reduce((a,q)=>a+q.ap,0);
+  for(const k in AUD)AUD[k][2]=w(AUD[k][1]);L.forEach((l,i)=>{let b=0;C.forEach(c=>{if(c.v[i]>b)b=c.v[i]});l.top=b/l.v;l.ab=1-PF[i].c/PF[i].ap})}
+const avg=()=>K[st.c].t/TOT,share=i=>K[st.c].v[i]/L[i].v;
+const cls=i=>{const q=share(i)/avg();return q>=1.5?'d':q>=.75?'c':'b'};
+const goal=i=>{const v=K[st.c].v[i],a=avg()*L[i].v,o=cls(i);return Math.max(v+1,Math.round(o==='d'?v*1.1:o==='c'?a*1.5:a))};
+const LAY={obj:['Estratégia por local'],vot:['Força do candidato',share,1],dom:['Força do 1º colocado',i=>L[i].top],ab:['Abstenção',i=>L[i].ab],el:['Número de eleitores',i=>L[i].e],j:['Jovens, 16 a 34',AUD.j[1]],i:['60 anos ou mais',AUD.i[1]],m:['Mulheres',AUD.m[1]],s:['Ensino superior',AUD.s[1]]};let lay='obj';
+function paintP(){const c=K[st.c],mx=Math.max(...c.v),pl=tab==='plano'?plan().map(x=>x.i):[],sel=tab==='locais'?st.l:null,hot=pl.length?new Set(pl):sel!=null?new Set([sel]):null,y=LAY[lay];let q;
+  if(y[1]){const o=L.map((_,i)=>y[1](i)).sort((a,b)=>a-b);q=[.2,.4,.6,.8].map(t=>o[Math.floor(t*o.length)]);q.lo=o[0];q.hi=o[o.length-1]}
+  ars.forEach((a,i)=>{const e=a.getElement();if(e)e.setAttribute('class','ar s '+(q?'q'+q.filter(t=>y[1](i)>=t).length:cls(i))+(i===sel?' on':''))});
+  if(sel!=null)ars[sel].bringToFront();pts.forEach((m,i)=>{m.setRadius(i===sel?10:c.v[i]?2.5+8*Math.sqrt(c.v[i]/mx):2);m.getElement()?.setAttribute('class','pt k'+(hot&&!hot.has(i)?' dim':'')+(i===sel?' on':''));m.bringToFront()});if(sel!=null)pts[sel].bringToFront();
+  if(tab==='plano')days().forEach(d=>d.it.forEach(x=>L0.marker([L[x.i].y,L[x.i].x],{interactive:false,keyboard:false,icon:L0.divIcon({className:'pin'+(d.hub===x.i?' h':''),html:x.n,iconSize:[28,28]})}).addTo(pins)));
+  const fm=v=>lay==='el'?f(v):pc(v*100,lay==='vot'?1:0);
+  $('leg').innerHTML=q?`${esc(y[0])}<div class="sw">${[.07,.2,.36,.54,.78].map(o=>`<i style="opacity:${o+.06}"></i>`).join('')}</div>${fm(q.lo)} a ${fm(q.hi)}`:`<span class="cl d"></span>Defender<br><span class="cl c"></span>Crescer<br><span class="cl b"></span>Abrir`;if(pl.length)$('leg').innerHTML+='<br><span class="dot r"></span>Ponto de apoio'}
+
+let fq='',fo='',fs='v',nshow=25;
+const plan=()=>st.pl[st.c]?.it||[],cfg=()=>st.pl[st.c]??={it:[],d:4,n:12,f:'e',a:'t'},inP=i=>plan().some(x=>x.i===i);
+function readPl(){try{const o=JSON.parse(localStorage.getItem('mv-plano'))||{},r={};for(const k in o)if(K[k]&&Array.isArray(o[k].it))r[k]={...o[k],it:o[k].it.filter(x=>L[x.i])};return r}catch{return{}}}
+function save(){try{localStorage.setItem('mv-plano',JSON.stringify(st.pl))}catch{}}
+function toggle(i){const g=cfg();g.it=inP(i)?g.it.filter(x=>x.i!==i):[...g.it,{i,m:goal(i),o:''}];save()}
+const tagO=i=>`<span class="cl ${cls(i)}"></span>${OB[cls(i)]}`;
+const lrow=(i,x='')=>`<div class="lr"><button class="row" data-l="${i}"><div class="h"><b>${esc(L[i].n)}</b></div><small>${esc(L[i].b)}. ${f(L[i].e)} eleitores, ${pl(K[st.c].v[i],'voto','votos')} (${pc(share(i)*100)})${x}<br>${tagO(i)}</small></button><button class="add" data-add="${i}" aria-pressed="${inP(i)}" aria-label="${inP(i)?'Tirar do':'Pôr no'} plano: ${esc(L[i].n)}">${inP(i)?'✓':'+'}</button></div>`;
+function bindL(){document.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>nav('local-'+e.dataset.l));document.querySelectorAll('[data-add]').forEach(e=>e.onclick=()=>{toggle(+e.dataset.add);const on=inP(+e.dataset.add);e.setAttribute('aria-pressed',on);e.textContent=on?'✓':'+';const b=$('np');if(b)b.textContent=pl(plan().length,'local no plano','locais no plano')})}
+function locais(){const n={d:0,c:0,b:0};L.forEach((_,i)=>n[cls(i)]++);
+  $('panel').innerHTML=`<h2>${f(n.d)} locais para defender, ${f(n.b)} para abrir</h2><p class="hint">Escolha um local na lista ou no mapa para ver quem vota ali. <b id="np">${pl(plan().length,'local no plano','locais no plano')}</b></p>
+  <input class="inp" id="lq" type="search" placeholder="Escola ou bairro" aria-label="Escola ou bairro" autocomplete="off" style="margin-top:16px"><div class="two" style="margin-bottom:8px"><label>Estratégia<select class="inp" id="lo"><option value="">Todas</option>${Object.keys(OB).map(k=>`<option value="${k}">${OB[k]} (${n[k]})</option>`).join('')}</select></label><label>Ordem<select class="inp" id="ls2"><option value="v">Mais votos do candidato</option><option value="g">Mais votos a ganhar</option><option value="e">Mais eleitores</option><option value="a">Maior abstenção</option><option value="t">1º colocado mais fraco</option></select></label></div>
+  <div id="ll"></div>
+  <details class="sec"><summary style="cursor:pointer;font-weight:600;min-height:44px">Como definimos a estratégia</summary><p class="sm mut">Comparamos o percentual do candidato no local com a média dele na cidade (${pc(avg()*100,2)}). <b>Defender:</b> 1,5 vez a média ou mais. <b>Crescer:</b> de 0,75 a 1,5 vez. <b>Abrir:</b> abaixo de 0,75.</p></details>${foot(AREA)}`;
+  $('lq').value=fq;$('lo').value=fo;$('ls2').value=fs;
+  const key={v:i=>K[st.c].v[i],g:i=>goal(i)-K[st.c].v[i],e:i=>L[i].e,a:i=>L[i].ab,t:i=>-L[i].top};
+  const draw=()=>{const r=[...L.keys()].filter(i=>(!fo||cls(i)===fo)&&(!fq||norm(L[i].n+' '+L[i].b).includes(norm(fq)))).sort((a,b)=>key[fs](b)-key[fs](a)),x=i=>fs==='g'?`. Pode ganhar ${f(goal(i)-K[st.c].v[i])}`:fs==='a'?`. Abstenção ${pc(L[i].ab*100,0)}`:fs==='t'?`. 1º colocado: ${pc(L[i].top*100,0)}`:'';
+    $('ll').innerHTML=r.slice(0,nshow).map(i=>lrow(i,x(i))).join('')+(r.length>nshow?`<button class="more" id="lm">Ver mais (${r.length-nshow})</button>`:'')||'<p style="padding:20px 0">Nenhum local com esse nome. Tente o bairro.</p>';bindL();if($('lm'))$('lm').onclick=()=>{nshow+=50;draw()}};
+  $('lq').oninput=e=>{fq=e.target.value.trim();nshow=25;draw()};$('lo').onchange=e=>{fo=e.target.value;nshow=25;draw()};$('ls2').onchange=e=>{fs=e.target.value;nshow=25;draw()};draw()}
+const AREA='As áreas do mapa são aproximadas: cada ponto da cidade recebe a cor do local de votação mais próximo. Não são limites oficiais.';
+const pbar=(n,v,c,mx)=>`<div class="pf"><span>${n}</span><div class="tr"><div class="bar" style="width:${v/mx*100}%"></div><u style="left:calc(${c/mx*100}% - 1.5px)"></u></div><span><b>${pc(v*100,0)}</b> <small>${pc(c*100,0)}</small></span></div>`;
+function marca(i){const q=PF[i],T=[['Eleitorado mais jovem',q.f[0]+q.f[1],AUD.j[2],'têm de 16 a 34 anos'],['Eleitorado mais velho',q.f[4]+q.f[5],AUD.i[2],'têm 60 anos ou mais'],['Mais gente com ensino superior',q.e[3],CITY.e[3],'têm superior completo'],['Mais gente com pouca escolaridade',q.e[0],CITY.e[0],'não completaram o fundamental']].map(t=>({t,d:(t[1]-t[2])/Math.sqrt(t[2])})).sort((a,b)=>b.d-a.d)[0];
+  return T.d<.04?['Perfil parecido com o da cidade','Idade e escolaridade ficam perto da média de Nova Iguaçu.']:[T.t[0]+' que a média',`${pc(T.t[1]*100,0)} ${T.t[3]}. Na cidade, são ${pc(T.t[2]*100,0)}.`]}
+const gm=i=>`https://www.google.com/maps/search/?api=1&query=${L[i].y},${L[i].x}`;
+function umLocal(){const i=st.l,l=L[i],q=PF[i],c=K[st.c],o=C.filter(x=>x.v[i]).sort((a,b)=>b.v[i]-a.v[i]),pos=o.indexOf(c)+1,k=cls(i),g=goal(i),show=o.slice(0,all?20:6);[c,K[st.r]].forEach(x=>{if(x.v[i]&&!show.includes(x))show.push(x)});
+  const mf=Math.max(...q.f,...CITY.f)*1.05,me=Math.max(...q.e,...CITY.e)*1.05,M=marca(i),viz=[...L.keys()].filter(j=>j!==i).sort((a,b)=>km(l,L[a])-km(l,L[b])).slice(0,5),on=inP(i);
+  $('panel').innerHTML=`<button class="back" id="bk">‹ Todos os locais</button><h2>${esc(l.n)}</h2><p class="hint">${esc(q.a)}, ${esc(l.b)}. Zona ${l.z}.</p>
+  <div class="act"><button class="${on?'ghost':'cta'}" id="pa">${on?'Tirar do plano':'Pôr no plano'}</button><a class="ghost" href="${gm(i)}" target="_blank" rel="noopener">Abrir no Google Maps</a></div>
+  <div class="kp"><div><b>${f(l.e)}</b><span>eleitores</span></div><div><b>${pc(l.ab*100,0)}</b><span>não votaram (cidade: ${pc(CITY.ab*100,0)})</span></div><div><b>${f(c.v[i])}</b><span>${c.v[i]===1?'voto':'votos'} de ${esc(c.n)}${pos?`, ${pos}º no local`:''}</span></div></div>
+  <div class="box"><h3>${tagO(i)}</h3><p style="margin-top:6px">${esc(c.n)} teve ${pc(share(i)*100)} aqui: ${OBT[k]} (${pc(avg()*100)}).</p><p style="margin-top:6px">Meta sugerida: <b>${f(g)} votos</b>, ${f(g-c.v[i])} a mais que em 2024.</p></div>
+  <div class="sec"><h3>${M[0]}</h3><p class="sm mut">${M[1]}</p>
+  <p class="sm" style="margin:14px 0 4px"><b>Idade</b> <span class="mut">O traço e o número menor são a média da cidade.</span></p>${AG.map((n,j)=>pbar(n,q.f[j],CITY.f[j],mf)).join('')}
+  <p class="sm" style="margin:16px 0 4px"><b>Escolaridade</b></p>${ES.map((n,j)=>pbar(n,q.e[j],CITY.e[j],me)).join('')}
+  <p class="sm" style="margin:16px 0 4px"><b>Sexo</b></p>${pbar('Mulheres',q.m,CITY.m,1)}${pbar('Homens',1-q.m,1-CITY.m,1)}
+  <p class="sm mut" style="margin-top:10px">É o perfil de quem está cadastrado para votar aqui, não de quem votou em cada candidato. A escolaridade é a informada no cadastro e pode estar desatualizada.</p></div>
+  <div class="sec"><h3>Quem teve mais votos aqui</h3>${show.map(x=>{const h=x===c||x===K[st.r];return`<button class="row" data-c="${x.k}"><div class="h"><b>${o.indexOf(x)+1}º ${esc(x.n)}</b><strong>${f(x.v[i])}</strong></div><div class="bar ${x===K[st.r]?'r':''}" style="width:${x.v[i]/o[0].v[i]*100}%;${h?'':'background:var(--mut);opacity:.5'}"></div><small>${esc(x.p)}, ${pc(x.v[i]/l.v*100)} dos válidos</small></button>`}).join('')}<button class="more" id="more">${all?'Mostrar menos':'Ver os 20 primeiros'}</button></div>
+  <div class="sec"><h3>Seção por seção</h3><div id="secs"><p class="sm mut">Carregando as seções…</p></div></div>
+  <div class="sec"><h3>Perto daqui, para o mesmo dia</h3>${viz.map(j=>lrow(j,`. A ${kmf(km(l,L[j]))}`)).join('')}</div>${foot(AREA+' Distâncias em linha reta.')}`;
+  $('bk').onclick=()=>nav('locais');$('pa').onclick=()=>{toggle(i);render()};$('more').onclick=()=>{all=!all;render()};bindL();document.querySelectorAll('#panel [data-c]').forEach(e=>e.onclick=()=>choose(e.dataset.c,'c'));
+  const put=()=>{if(st.l!==i||!$('secs'))return;const r=SEC.filter(x=>x[0]===i),ci=C.indexOf(c);$('secs').innerHTML=`<div class="scr"><table><thead><tr><th>Seção</th><th>Eleitores</th><th>Faltaram</th><th>Votos</th><th>1º da seção</th></tr></thead><tbody>${r.map(x=>{let v=0;for(let j=0;j<x[4].length;j+=2)if(x[4][j]===ci)v=x[4][j+1];return`<tr><td><b>${x[1]}</b></td><td>${f(x[2])}</td><td>${pc((1-x[3]/x[2])*100,0)}</td><td><b>${f(v)}</b></td><td>${esc(C[x[4][0]].n)} (${x[4][1]})</td></tr>`}).join('')}</tbody></table></div>`};
+  if(SEC)put();else fetch('secoes.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(d=>{SEC=d;put()}).catch(()=>{if($('secs'))$('secs').innerHTML='<p>As seções não carregaram. Abra o local de novo para tentar.</p>'})}
+
+function sugere(n,foc,a){const au=i=>AUD[a][1](i)/AUD[a][2],by={d:[],c:[],b:[]},sc=i=>(cls(i)==='d'?K[st.c].v[i]:goal(i)-K[st.c].v[i])*au(i)**2;L.forEach((_,i)=>by[cls(i)].push(i));for(const k in by)by[k].sort((x,y)=>sc(y)-sc(x));
+  const mix={e:'dcbdc',d:'d',c:'c',b:'b'}[foc],out=[];let j=0,idle=0;while(out.length<n&&idle<6){const x=by[mix[j++%mix.length]].shift();if(x==null)idle++;else{out.push(x);idle=0}}return out}
+function rota(a){if(a.length<3)return a;const r=[...a],o=[];let c=r.sort((p,q)=>L[q.i].y-L[p.i].y)[0];while(r.length){o.push(c);r.splice(r.indexOf(c),1);if(r.length)c=r.reduce((m,x)=>km(L[x.i],L[c.i])<km(L[m.i],L[c.i])?x:m)}return o}
+function days(){const a=plan(),d=st.pl[st.c]?.d||4,o=[];a.forEach((x,n)=>{const k=Math.floor(n/d);(o[k]??={it:[]}).it.push({...x,n:n+1,ref:x})});o.forEach(g=>{const far=i=>Math.max(...g.it.map(x=>km(L[i],L[x.i])));g.hub=g.it.reduce((m,x)=>far(x.i)<far(m)?x.i:m,g.it[0].i);g.far=far(g.hub)});return o}
+const gr=d=>{const p=d.it.map(x=>L[x.i].y+','+L[x.i].x);return p.length<2?gm(d.it[0].i):`https://www.google.com/maps/dir/?api=1&origin=${p[0]}&destination=${p[p.length-1]}${p.length>2?'&waypoints='+encodeURIComponent(p.slice(1,-1).join('|')):''}`};
+function texto(){return`Plano de campanha: ${K[st.c].n}\n\n`+days().map((d,k)=>`DIA ${k+1}\nPonto de apoio: ${L[d.hub].n}\n`+d.it.map(x=>`${x.n}. ${L[x.i].n} (${L[x.i].b})\n   ${OB[cls(x.i)]}. ${f(L[x.i].e)} eleitores. Meta: ${f(x.m)} votos (2024: ${f(K[st.c].v[x.i])})${x.o?'\n   '+x.o:''}`).join('\n')+`\nRota: ${gr(d)}`).join('\n\n')}
+function plano(){const g=st.pl[st.c]||{it:[],d:4,n:12,f:'e',a:'t'},a=plan(),c=K[st.c],sum=h=>a.reduce((t,x)=>t+h(x),0),el=sum(x=>L[x.i].e),v=sum(x=>c.v[x.i]),m=sum(x=>x.m),E=L.reduce((t,l)=>t+l.e,0);
+  const op=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${String(s)===k?' selected':''}>${n}</option>`).join('');
+  const form=`<div class="box"><h3>${a.length?'Refazer a sugestão':'Montar uma sugestão'}</h3><div class="two"><label>Foco<select class="inp" id="gf">${op({e:'Equilibrado',d:'Defender a base',c:'Crescer',b:'Abrir território'},g.f)}</select></label><label>Público<select class="inp" id="ga">${op(Object.fromEntries(Object.entries(AUD).map(([k,x])=>[k,x[0]])),g.a)}</select></label><label>Quantos locais<select class="inp" id="gn">${op({6:'6',9:'9',12:'12',16:'16',20:'20',30:'30'},g.n)}</select></label><label>Locais por dia<select class="inp" id="gd">${op({2:'2',3:'3',4:'4',5:'5'},g.d)}</select></label></div><button class="cta" id="gg" style="width:100%;margin-top:14px;min-height:50px">${a.length?'Trocar o plano atual':'Sugerir locais'}</button><p class="sm mut" style="margin-top:10px">${a.length?'Apaga os locais, as metas e as anotações de agora.':'Você também pode montar à mão, com o + na tela Locais.'}</p></div>`;
+  $('panel').innerHTML=!a.length?`<h2>Onde fazer campanha por ${esc(c.n)}?</h2><p class="hint">Escolha o foco e o público. O app sugere os locais, divide em dias e indica onde montar o ponto de apoio.</p>${form}${foot(AREA)}`:
+  `<h2>${pl(a.length,'local','locais')} em ${pl(days().length,'dia','dias')}, ${pc(el/E*100,0)} do eleitorado</h2><div class="kp"><div><b>${f(el)}</b><span>eleitores nesses locais</span></div><div><b>${f(v)}</b><span>votos do candidato em 2024</span></div><div><b>${f(m)}</b><span>meta, ${m>=v?'+':'−'}${f(Math.abs(m-v))}</span></div></div>
+  <div class="act"><button class="cta" id="cp">Copiar plano</button><a class="ghost" id="wa" href="https://wa.me/?text=${encodeURIComponent(texto())}" target="_blank" rel="noopener">Enviar no WhatsApp</a><button class="ghost" id="or">Ordenar por proximidade</button><label class="ghost" style="gap:6px">Por dia<select id="gd2" style="height:40px;border:0;background:none;font-weight:700">${op({2:'2',3:'3',4:'4',5:'5'},g.d)}</select></label></div>
+  ${days().map((d,k)=>`<div class="day"><div class="h"><h3>Dia ${k+1}</h3><a href="${gr(d)}" target="_blank" rel="noopener"><b>${d.it.length>1?'Ver rota':'Ver no mapa'}</b></a></div><p class="sm mut">${d.it.length>1?`Ponto de apoio: <b>${esc(L[d.hub].n)}</b>. Os outros ficam a até ${kmf(d.far)}.`:'Um local só neste dia.'}</p>${d.it.map(x=>`<div class="pc"><div class="t"><span class="num">${x.n}</span><div><button class="n" data-l="${x.i}">${esc(L[x.i].n)}</button><small class="mut" style="display:block">${esc(L[x.i].b)}. ${f(L[x.i].e)} eleitores, ${pl(c.v[x.i],'voto','votos')} em 2024<br>${tagO(x.i)}. ${marca(x.i)[0]}</small></div><button class="x" style="background:none" data-del="${x.i}" aria-label="Tirar ${esc(L[x.i].n)}">×</button></div><div class="g"><label class="fld">Meta<input class="inp" id="m-${x.i}" data-m="${x.i}" type="number" inputmode="numeric" min="0" value="${x.m}"></label><label class="fld">Anotação<input class="inp" id="o-${x.i}" data-o="${x.i}" maxlength="120" placeholder="Responsável, horário" value="${esc(x.o)}"></label></div></div>`).join('')}</div>`).join('')}
+  <div class="sec">${form}</div><div class="sec"><h3>Antes de ir para a rua</h3><p class="sm" style="margin-top:6px">O local de votação serve como referência da região. Escolas, igrejas e outros bens públicos ou de uso comum não podem receber propaganda, e boca de urna no dia da eleição é crime. <a href="https://tse.jus.br/comunicacao/noticias/2024/Marco/propaganda-em-geral-veja-o-que-pode-e-o-que-nao-pode-ser-feito-durante-a-campanha-eleitoral" target="_blank" rel="noopener">Regras do TSE</a></p></div>${foot('O plano fica salvo só neste aparelho. As metas são contas simples sobre 2024, não previsões. Distâncias em linha reta.')}`;
+  $('gg').onclick=()=>{const h=cfg();h.f=$('gf').value;h.a=$('ga').value;h.n=+$('gn').value;h.d=+$('gd').value;h.it=rota(sugere(h.n,h.f,h.a).map(i=>({i,m:goal(i),o:''})));save();render();view();scrollTo(0,0)};
+  if(!a.length)return;bindL();const wa=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent(texto())};
+  $('cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(texto());b.textContent='Copiado'}catch{b.textContent='Não deu para copiar'}setTimeout(()=>{b.textContent='Copiar plano'},2000)};
+  $('or').onclick=()=>{cfg().it=rota(plan());save();render()};$('gd2').onchange=e=>{cfg().d=+e.target.value;save();render()};
+  document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{toggle(+e.dataset.del);render()});
+  document.querySelectorAll('[data-m]').forEach(e=>e.onchange=()=>{const x=plan().find(q=>q.i===+e.dataset.m);x.m=Math.max(0,Math.round(+e.value||0));save();const y=scrollY;render();scrollTo(0,y)});
+  document.querySelectorAll('[data-o]').forEach(e=>e.oninput=()=>{plan().find(q=>q.i===+e.dataset.o).o=e.value;save();wa()})}
+
 /* ---------- janelas ---------- */
-const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.x'))dlg.close()});dlg.addEventListener('close',()=>pts.forEach(m=>m.getElement()?.classList.remove('on')));
-function local(i){const l=L[i],o=C.map(c=>({c,v:c.v[i]})).filter(x=>x.v).sort((a,b)=>b.v-a.v),mx=o[0].v,me=[st.c];if(tab==='disputa')me.push(st.r);
-  pts[i].getElement()?.classList.add('on');const show=o.slice(0,6);me.forEach(k=>{if(!show.some(x=>x.c.k===k))show.push({c:K[k],v:K[k].v[i]})});
-  dlg.innerHTML=`<div class="dh"><div><h3 id="dt">${esc(l.n)}</h3><p class="sm mut">${esc(l.b)}, zona ${l.z}. ${f(l.e)} eleitores, ${f(l.v)} votos válidos.</p></div><button class="x" aria-label="Fechar">×</button></div><div class="db">${show.map(x=>{const p=o.findIndex(q=>q.c===x.c)+1,cl=x.c.k===st.c?'':'r',hot=me.includes(x.c.k);return`<button class="row" data-c="${x.c.k}"><div class="h"><b>${p&&p<=20?p+'º ':''}${esc(x.c.n)}</b><strong>${f(x.v)}</strong></div><div class="bar ${cl}" style="width:${x.v/mx*100}%;${hot?'':'background:var(--mut);opacity:.5'}"></div><small>${esc(x.c.p)}, ${pc(x.v/l.v*100)} dos válidos</small></button>`}).join('')}</div>`;
-  dlg.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{dlg.close();choose(e.dataset.c,'c')});dlg.showModal()}
+const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.x'))dlg.close()});
 function picker(w){let only=false,pt='',q='';
   dlg.innerHTML=`<div class="dh"><div><h3 id="dt">${w==='r'?'Escolha o adversário':'Escolha o candidato'}</h3></div><button class="x" aria-label="Fechar">×</button></div><div style="padding:0 20px"><input id="q" type="search" placeholder="Nome ou número" aria-label="Nome ou número" autocomplete="off" enterkeyhint="search"></div><div class="fl"><button id="oe" aria-pressed="false">Só eleitos</button><select id="op" aria-label="Partido"><option value="">Todos os partidos</option>${Object.keys(PART).sort().map(p=>`<option>${esc(p)}</option>`).join('')}</select></div><div class="db" id="ls"></div>`;
   const draw=()=>{const r=C.filter(c=>(!only||c.s.startsWith('Eleito'))&&(!pt||c.p===pt)&&(!q||norm(c.n).includes(q)||c.k.startsWith(q))&&!(w==='r'&&c.k===st.c));
@@ -189,25 +281,28 @@ function picker(w){let only=false,pt='',q='';
     $('ls').querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{dlg.close();choose(e.dataset.c,w)})};
   $('q').oninput=e=>{q=norm(e.target.value.trim());draw()};$('oe').onclick=e=>{only=!only;e.currentTarget.setAttribute('aria-pressed',only);draw()};$('op').onchange=e=>{pt=e.target.value;draw()};draw();dlg.showModal();if(matchMedia('(hover:hover)').matches)$('q').focus();else dlg.querySelector('.x').focus()}
 function fixR(){if(!st.r||st.r===st.c)st.r=rivals(K[st.c])[0].c.k}
-function choose(k,w){if(w==='r'&&k!==st.c)st.r=k;else if(w==='c'){st.c=k;st.r=null;st.adj={}}fixR();all=false;render();if(tab!=='cadeiras')home();scrollTo(0,0);}
+function choose(k,w){if(w==='r'&&k!==st.c)st.r=k;else if(w==='c'){st.c=k;st.r=null;st.adj={}}fixR();all=false;render();if(tab!=='cadeiras')view();scrollTo(0,0);}
 
 /* ---------- ciclo ---------- */
 function render(){const c=K[st.c];$('pName').textContent=c.n;$('pMeta').textContent=`${c.k}, ${c.p}. ${sit(c)}`;
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));const m=tab!=='cadeiras';$('mapbox').hidden=!m;$('hemi').hidden=m;
-  ({mapa:territorio,disputa,cadeiras})[tab]();if(m)paint()}
-function go(t){if(!['mapa','disputa','cadeiras'].includes(t))t='mapa';const was=tab;tab=t;all=false;render();if(was==='cadeiras'&&t!=='cadeiras'){map.invalidateSize({pan:false});home()}scrollTo(0,0)}
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{go(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)});
-addEventListener('hashchange',()=>C&&go(location.hash.slice(1)));
+  ({mapa:territorio,locais:()=>st.l==null?locais():umLocal(),plano,disputa,cadeiras})[tab]();if(m)paint()}
+function route(h){const m=/^local-(\d+)$/.exec(h);if(m&&L[m[1]]){tab='locais';st.l=+m[1]}else{tab=['locais','plano','disputa','cadeiras'].includes(h)?h:'mapa';if(h==='locais')st.l=null}}
+function go(h){route(h);all=false;render();if(tab!=='cadeiras'){map.invalidateSize({pan:false});view()}scrollTo(0,0)}
+function nav(h){history.pushState(null,'','#'+h);go(h)}
+function view(){if(tab==='locais'&&st.l!=null){const l=L[st.l];map.setView([l.y,l.x],Math.max(map.getZoom(),14),{animate:false})}else if(tab==='plano'&&plan().length)focus(plan().map(x=>x.i));else if(tab==='locais')focus([...L.keys()]);else home()}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>nav(b.dataset.t));
+addEventListener('hashchange',()=>C&&go(location.hash.slice(1)));addEventListener('popstate',()=>C&&go(location.hash.slice(1)));
 const L0=window.L;
 async function start(d){try{
   const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
-  [L,C,LEG,GEO]=await Promise.all(['locais','candidatos','legendas','mapa'].map(x=>get(x+'.json')));
+  [L,C,LEG,GEO,PF]=await Promise.all(['locais','candidatos','legendas','mapa','perfil'].map(x=>get(x+'.json')));
   LEG.forEach(l=>{PART[l.p]={v:l.l,c:[]};TOT+=l.l});
   C.forEach(c=>{K[c.k]=c;c.v=Array(L.length).fill(0);for(let i=0;i<c.d.length;i+=2)c.v[c.d[i]]=c.d[i+1];PART[c.p].v+=c.t;PART[c.p].c.push(c);TOT+=c.t});
   const o={};L.forEach(l=>{const b=o[l.b]??={n:l.b,v:0,x:0,y:0,e:0};b.v+=l.v;b.e+=l.e;b.x+=l.x*l.e;b.y+=l.y*l.e});BA=Object.values(o).sort((a,b)=>b.e-a.e);BA.forEach(b=>{b.x/=b.e;b.y/=b.e});
-  BASE=sim({});const s=d;if(s&&K[s.c]){st.c=s.c;if(K[s.r])st.r=s.r;if(s.adj)st.adj=s.adj}fixR();
-  mkMap();$('pick').onclick=()=>picker('c');$('fit').onclick=()=>{focus([...L.keys()])};
-  const h=location.hash.slice(1);if(h==='disputa'||h==='cadeiras')tab=h;render();if(tab!=='cadeiras')home();window.__t={sim,search,K,C,BASE};
+  BASE=sim({});const s=d;if(s&&K[s.c]){st.c=s.c;if(K[s.r])st.r=s.r;if(s.adj)st.adj=s.adj;if(L[s.l])st.l=s.l}prep();st.pl=d?.pl||readPl();fixR();
+  $('lay').innerHTML=Object.entries(LAY).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('lay').onchange=e=>{lay=e.target.value;paint()};mkMap();$('pick').onclick=()=>picker('c');$('fit').onclick=()=>{focus([...L.keys()])};
+  route(location.hash.slice(1));render();if(tab!=='cadeiras')view();window.__t={sim,search,K,C,BASE,L,PF,st,sugere,plan,cls};
 }catch(e){console.error(e);$('pMeta').textContent='';$('pName').textContent='Não foi possível carregar';$('panel').innerHTML='<h2>Os dados não carregaram</h2><p class="hint">Confira a conexão e recarregue a página.</p>'}}
 start();
 }
