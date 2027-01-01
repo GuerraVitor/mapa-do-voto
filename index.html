@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mapa do voto</title>
+<meta name="description" content="Votação para vereador em Nova Iguaçu em 2024: mapa por candidato, comparação e simulador de cadeiras.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1b1e);--ink:light-dark(#0d2429,#eef6f6);--mut:light-dark(#4d6468,#a3babd);--line:light-dark(#d8e2e3,#25393d);--soft:light-dark(#edf4f5,#15292d);--band:light-dark(#06363f,#082a31);--a:light-dark(#007fa3,#1a9fc4);--b:light-dark(#e8590c,#e0692b);--land:light-dark(#c9dfe3,#21434a);--sea:light-dark(#f1f6f6,#0f2024);--btn:light-dark(#06363f,#d5eef2);--btni:light-dark(#fff,#06262d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(25px,6.6vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}h3{font-size:18px;line-height:1.25;font-weight:700}
+.mut{color:var(--mut)}small,.sm{font-size:14px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--band);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+header .in,main{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}.top h1{font-size:16px;font-weight:700}.top span{color:#b9d5da}
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffffff14;border-radius:14px;padding:10px 12px;margin-top:10px;color:#fff}
+.pick:hover{background:#ffffff22}.pick b{display:block;font-size:20px;line-height:1.2;font-weight:700}.pick span{flex:1}.pick small{color:#c5dde1;display:block}.pick em{font-style:normal;font-weight:600;font-size:14px;background:#fff;color:#06363f;border-radius:99px;padding:7px 13px;flex:none}
+nav{position:fixed;inset:auto 0 0;z-index:1200;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:grid;justify-items:center;gap:2px;padding:8px 4px 9px;font-size:13px;font-weight:600;color:var(--mut)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--a)}
+@media(min-width:900px){nav{position:static;border:0;background:var(--band);padding:0 max(16px,calc((100vw - 1240px)/2));display:flex;gap:6px}nav button{display:flex;align-items:center;gap:8px;font-size:16px;color:#b9d5da;padding:10px 18px 12px;border-bottom:4px solid #0000}nav button[aria-selected=true]{color:#fff;border-color:var(--b)}header{padding-bottom:8px}header .in{display:flex;gap:28px;align-items:center;justify-content:space-between}.top{display:block}.top h1{font-size:22px}.pick{max-width:520px;margin:0}}
+</style>
+<header><div class="in"><div class="top"><h1>Mapa do voto</h1><span>Nova Iguaçu, vereador 2024</span></div>
+<button class="pick" id="pick"><span><small id="pMeta">Carregando os votos…</small><b id="pName">&nbsp;</b></span><em>Trocar</em></button></div></header>
+<nav role="tablist" aria-label="Telas">
+<button role="tab" id="t-mapa" data-t="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3A7 7 0 0 1 19 9.700C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.700" r="2.500"/></svg>Território</button>
+<button role="tab" id="t-disputa" data-t="disputa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Disputa</button>
+<button role="tab" id="t-cadeiras" data-t="cadeiras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v9h10V4M5 13h14v4H5zM7 17v4M17 17v4"/></svg>Cadeiras</button></nav>
+
+<style>
+main{padding:0 0 calc(92px + env(safe-area-inset-bottom))}
+#stage{position:relative;background:var(--sea)}#map{height:46vh;height:46svh;min-height:300px;background:var(--sea);font:inherit;z-index:0;cursor:pointer}
+.land{fill:var(--land);stroke:var(--a);stroke-opacity:.55;stroke-width:1.5}.out{fill:none;stroke:var(--line);stroke-width:1.5}
+.pt{fill:var(--a);fill-opacity:.72;stroke:var(--bg);stroke-width:1.5}.pt.r{fill:var(--b)}.pt.z{fill:var(--mut);fill-opacity:.35;stroke:none}.pt.on{stroke:var(--ink);stroke-width:3;fill-opacity:1}
+.lb{white-space:nowrap;color:var(--ink);font-size:13px;font-weight:600;line-height:1;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 5px var(--land);pointer-events:none}.lb span{position:absolute;transform:translate(-50%,-50%)}.lb.o{color:var(--mut);font-weight:500;text-shadow:none}
+.leaflet-bar,.leaflet-touch .leaflet-bar{border:0;box-shadow:0 1px 6px #0003;border-radius:12px;overflow:hidden}.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--bg);color:var(--ink);border-color:var(--line)}.leaflet-bar a:hover,.leaflet-bar a.leaflet-disabled{background:var(--soft);color:var(--ink)}
+#fit{position:absolute;right:10px;bottom:10px;z-index:500;background:var(--bg);border-radius:12px;padding:0 14px;font-weight:600;font-size:14px;box-shadow:0 1px 6px #0003}
+#leg{position:absolute;left:10px;bottom:10px;z-index:500;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.45;max-width:58%;pointer-events:none}
+.tip{background:var(--ink);color:var(--bg);border:0;border-radius:8px;font:600 14px/1.3 Figtree,sans-serif;box-shadow:none}.tip::before{display:none}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--a);margin-right:6px}.dot.r{background:var(--b)}
+#panel{padding:22px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.sec{margin-top:30px}.hint{margin-top:8px;color:var(--mut)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;padding:14px 0;border-block:1px solid var(--line)}.kp b{display:block;font-size:24px;line-height:1.15;font-weight:800}.kp span{font-size:14px;line-height:1.3;color:var(--mut);display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:10px}.seg button{border-radius:9px;font-weight:600;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.row{display:block;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}button.row:hover{background:var(--soft)}.row .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.row .h b{font-weight:600}.row .h strong{flex:none}.row small{color:var(--mut)}
+.bar{height:8px;border-radius:0 4px 4px 0;background:var(--a);margin:6px 0 3px;min-width:2px}.bar.r{background:var(--b)}.bar.t{margin:2px 0}
+.more{width:100%;font-weight:600;color:var(--a);margin-top:4px}
+.cta{background:var(--btn);color:var(--btni);border-radius:12px;padding:0 18px;font-weight:700}.ghost{background:var(--soft);border-radius:12px;padding:0 14px;font-weight:600}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);padding:0 0 48px}#stage{position:sticky;top:0;height:calc(100vh - 150px);min-height:520px;align-self:start}#map{height:100%}#panel{padding:28px 20px 0 32px}}
+</style>
+<main><section id="stage"><div id="mapbox" style="height:100%"><div id="map" role="application" aria-label="Mapa dos locais de votação"></div><div id="leg"></div><button id="fit">Ver cidade</button></div>
+<style>
+#hemi{padding:18px 16px 14px;text-align:center}#hemi svg{width:100%;max-width:560px;display:block;margin:auto;overflow:visible}#hemi circle{fill:var(--land);stroke:var(--mut);stroke-width:1}#hemi circle.p{fill:var(--a);stroke:none}#hemi circle.n{fill:var(--b);stroke:none}#hemi text{fill:var(--ink);text-anchor:middle;font-weight:800}#hemi .k{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:10px}#hemi .k i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+@media(min-width:900px){#hemi{display:grid;align-content:center;height:100%}}
+</style>
+<div id="hemi" hidden></div></section><section id="panel" aria-live="polite"></section></main>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-width:560px;max-height:86vh;max-height:86dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:hidden}dialog[open]{display:flex;flex-direction:column;animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}dialog::backdrop{background:#04181c99}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:18px 16px 10px 20px}.dh div{flex:1}.x{width:44px;font-size:26px;line-height:1;border-radius:12px;background:var(--soft);flex:none}
+.db{overflow-y:auto;padding:0 20px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+#q{width:100%;height:50px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:17px}
+.fl{display:flex;gap:8px;padding:10px 20px}.fl>*{height:44px;border-radius:12px;background:var(--soft);border:0;padding:0 12px;flex:1;font-weight:600;font-size:15px}.fl button[aria-pressed=true]{background:var(--btn);color:var(--btni)}
+.tag{font-size:13px;font-weight:600;color:var(--a)}
+.step{display:grid;grid-template-columns:1fr 1fr minmax(0,1.5fr) 1fr 1fr;gap:6px;align-items:center;margin-top:14px;text-align:center}.step button{background:var(--bg);border:1px solid var(--line);border-radius:12px;font-weight:700;min-height:50px;font-size:15px}.step output{font-size:26px;font-weight:800;line-height:1}.step small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:3px}
+.box{background:var(--soft);border-radius:16px;padding:16px;margin-top:20px}.res{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ch button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:left;font-size:15px;line-height:1.3}
+.sq{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.sq i{width:11px;height:11px;border-radius:50%;background:var(--a)}.sq i.n{background:var(--b)}.sq i.l{background:none;border:2px solid var(--b)}
+footer{margin-top:36px;padding:16px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('pt-BR'),f=n=>nf.format(n),pc=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pl=(n,a,b)=>f(n)+' '+(Math.abs(n)===1?a:b);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const SEATS=23;let L,C,LEG,GEO,K={},PART={},TOT=0,st={c:'12345',r:null,adj:{}},tab='mapa',mode='top',all=false,map,pts=[],labels,BA=[],BASE;
+
+/* ---------- cálculo das cadeiras (quociente + sobras 80/20) ---------- */
+function sim(adj){
+  let V=TOT;for(const k in adj)V+=adj[k];
+  const q=V/SEATS,QE=q-Math.floor(q)<=.5?Math.floor(q):Math.ceil(q),P=[];
+  for(const p in PART){let t=PART[p].v,l=PART[p].c,ch=false;for(const k in adj)if(K[k].p===p){t+=adj[k];ch=true}
+    const v=c=>c.t+(adj[c.k]||0);if(ch)l=[...l].sort((a,b)=>v(b)-v(a));
+    let ok=0;while(ok<l.length&&v(l[ok])*10>=QE)ok++;
+    P.push({p,t,l,v,s:Math.min(Math.floor(t/QE),ok)})}
+  let n=P.reduce((a,x)=>a+x.s,0),open=false;
+  while(n<SEATS){let best=null;
+    for(const x of P){if(x.s>=x.l.length)continue;if(!open&&(x.t*5<QE*4||x.v(x.l[x.s])*5<QE))continue;const m=best?x.t*(best.s+1)-best.t*(x.s+1):1;if(m>0||(m===0&&BASE?.el.has(x.l[x.s].k)))best=x}
+    if(!best){if(open)break;open=true;continue}best.s++;n++}
+  const el=new Set;P.forEach(x=>x.l.slice(0,x.s).forEach(c=>el.add(c.k)));return{QE,P,el,V}}
+function search(k,adj,sg){ /* menor mudança que troca a situação de k */
+  const base=adj[k]||0,is=d=>sim({...adj,[k]:base+sg*d}).el.has(k),want=sg>0;let hi=sg>0?64:K[k].t+base;
+  if(sg>0)while(is(hi)!==want&&hi<2e5)hi*=2;if(is(hi)!==want)return null;let lo=0;
+  while(hi-lo>1){const m=(hi+lo)>>1;is(m)===want?hi=m:lo=m}return hi}
+
+/* ---------- dados derivados ---------- */
+function byB(c){const o={};c.v.forEach((v,i)=>{const b=L[i].b;o[b]=(o[b]||0)+v});return o}
+function overlap(a,b){let s=0;for(let i=0;i<L.length;i++)s+=Math.min(a.v[i]/a.t,b.v[i]/b.t);return s*100}
+function rivals(c){return C.filter(x=>x!==c&&x.t>=1000).map(x=>({c:x,o:overlap(c,x)})).sort((a,b)=>b.o-a.o).slice(0,5)}
+const sit=c=>c.s;
+
+/* ---------- mapa ---------- */
+function mkMap(){
+  map=L0.map('map',{zoomControl:false,attributionControl:false,minZoom:10,maxZoom:16,zoomSnap:.25,bounceAtZoomLimits:false});
+  L0.control.zoom({position:'topright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
+  GEO.forEach(g=>L0.polygon(g.c,{className:g.n==='Nova Iguaçu'?'land':'out',interactive:false}).addTo(map));
+  labels=L0.layerGroup().addTo(map);map.fitBounds(L0.latLngBounds(L.map(l=>[l.y,l.x])),{padding:[20,20]});
+  pts=L.map(l=>L0.circleMarker([l.y,l.x],{radius:3,interactive:false,className:'pt z'}).addTo(map));
+  const near=(e,lim)=>{let b=-1,bd=1e9;pts.forEach((m,i)=>{const p=map.latLngToContainerPoint(m.getLatLng()),r=m.getRadius(),d=Math.max(0,p.distanceTo(e.containerPoint)-r)+r/100;if(d<bd){bd=d;b=i}});return bd<=lim?b:-1};
+  map.on('click',e=>{const i=near(e,20);if(i>=0)local(i)});
+  const tip=L0.tooltip({className:'tip',direction:'top',offset:[0,-8]});
+  if(matchMedia('(hover:hover)').matches){map.on('mousemove',e=>{const i=near(e,8);if(i<0){map.closeTooltip(tip);return}tip.setLatLng(pts[i].getLatLng()).setContent(esc(L[i].n)+'<br>'+(tab==='disputa'?esc(K[st.c].n)+': '+f(K[st.c].v[i])+'<br>'+esc(K[st.r].n)+': '+f(K[st.r].v[i]):pl(K[st.c].v[i],'voto','votos')));map.openTooltip(tip)});map.on('mouseout',()=>map.closeTooltip(tip))}
+  map.on('zoomend moveend',names);new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'))}
+function names(){labels.clearLayers();const used=[],sz=map.getSize();
+  const put=(n,ll,cl)=>{const p=map.latLngToContainerPoint(ll),w=n.length*3.7+6;if(p.x<w||p.x>sz.x-w||p.y<12||p.y>sz.y-12)return;if(used.some(u=>Math.abs(u.x-p.x)<u.w+w&&Math.abs(u.y-p.y)<19))return;used.push({x:p.x,y:p.y,w});L0.marker(ll,{interactive:false,keyboard:false,icon:L0.divIcon({className:'lb '+cl,html:'<span>'+esc(n)+'</span>',iconSize:[0,0]})}).addTo(labels)};
+  const lim=map.getZoom()<11.5?9:map.getZoom()<12.5?20:99;BA.slice(0,lim).forEach(b=>put(b.n,[b.y,b.x],''));
+  if(map.getZoom()<12.5)GEO.forEach(g=>{if(g.n==='Nova Iguaçu')return;const b=L0.latLngBounds(g.c).getCenter();put(g.n,b,'o')})}
+function paint(){const c=K[st.c],r=K[st.r],two=tab==='disputa',s=c.v.map((v,i)=>two?v+r.v[i]:v),mx=Math.max(...s);
+  pts.forEach((m,i)=>{const v=s[i],e=m.getElement();m.setRadius(v?3+19*Math.sqrt(v/mx):2.5);if(e)e.setAttribute('class','pt'+(!v||(two&&c.v[i]===r.v[i])?' z':two&&r.v[i]>c.v[i]?' r':''))});
+  [...pts.keys()].sort((a,b)=>s[b]-s[a]).forEach(i=>pts[i].bringToFront());
+  $('leg').innerHTML=two?`<span class="dot"></span>${esc(c.n)}<br><span class="dot r"></span>${esc(r.n)}`:'Círculo maior, mais votos.<br>Toque para ver o local.'}
+function focus(ix){if(ix.length)map.fitBounds(L0.latLngBounds(ix.map(i=>[L[i].y,L[i].x])),{padding:[36,36],maxZoom:14.5})}
+function home(){const c=K[st.c],o=[...c.v.keys()].sort((a,b)=>c.v[b]-c.v[a]);let s=0,k=[];for(const i of o){k.push(i);s+=c.v[i];if(s>=c.t*.8)break}focus(k)}
+
+/* ---------- telas ---------- */
+function rowsT(){const c=K[st.c],o=byB(c),avg=c.t/TOT;let r;
+  if(mode==='top'){r=BA.map(b=>({b,v:o[b.n]||0})).filter(x=>x.v).sort((a,b)=>b.v-a.v);const mx=r[0].v,n=all?r.length:8;
+    return r.slice(0,n).map(x=>`<button class="row" data-b="${esc(x.b.n)}"><div class="h"><b>${esc(x.b.n)}</b><strong>${f(x.v)}</strong></div><div class="bar" style="width:${x.v/mx*100}%"></div><small>${pc(x.v/x.b.v*100)} do bairro, ${pc(x.v/c.t*100)} da votação</small></button>`).join('')+(r.length>8?`<button class="more" id="more">${all?'Mostrar menos':`Ver os ${r.length} bairros`}</button>`:'')}
+  r=BA.map(b=>({b,v:o[b.n]||0,g:Math.round(avg*b.v-(o[b.n]||0))})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g);const mx=r[0]?.g,n=all?r.length:8;
+  return`<p class="sm mut">Bairros grandes onde o candidato ficou abaixo da própria média na cidade (${pc(avg*100,2)}). O número é quanto ele somaria ao chegar nela.</p>`+r.slice(0,n).map(x=>`<button class="row" data-b="${esc(x.b.n)}"><div class="h"><b>${esc(x.b.n)}</b><strong>+${f(x.g)}</strong></div><div class="bar r" style="width:${x.g/mx*100}%"></div><small>Teve ${pl(x.v,'voto','votos')} de ${f(x.b.v)} válidos</small></button>`).join('')+(r.length>8?`<button class="more" id="more">${all?'Mostrar menos':`Ver os ${r.length} bairros`}</button>`:'')}
+function territorio(){const c=K[st.c],o=Object.values(byB(c)).sort((a,b)=>b-a);let s=0,n=0;while(s<c.t/2)s+=o[n++];
+  const nl=c.v.filter(Boolean).length;
+  $('panel').innerHTML=`<h2>Metade dos votos veio de ${n===1?'um só bairro':n+' bairros'}</h2>
+  <div class="kp"><div><b>${f(c.t)}</b><span>votos</span></div><div><b>${C.indexOf(c)+1}º</b><span>mais votado de 467</span></div><div><b>${nl}</b><span>de ${L.length} locais com voto</span></div></div>
+  <div class="sec"><div class="seg"><button id="m-top" aria-pressed="${mode==='top'}">Mais votos</button><button id="m-gap" aria-pressed="${mode==='gap'}">Onde crescer</button></div><div id="rows">${rowsT()}</div></div>${foot()}`;
+  $('m-top').onclick=()=>{mode='top';all=false;territorio()};$('m-gap').onclick=()=>{mode='gap';all=false;territorio()};bindRows()}
+function bindRows(){document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{focus([...L.keys()].filter(i=>L[i].b===e.dataset.b));if(innerWidth<900)$('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+  const m=$('more');if(m)m.onclick=()=>{all=!all;render()}}
+function disputa(){const c=K[st.c],r=K[st.r];let w=0,l=0;c.v.forEach((v,i)=>{if(v>r.v[i])w++;else if(v<r.v[i])l++});
+  const A=byB(c),B=byB(r),rows=BA.map(b=>({b:b.n,x:A[b.n]||0,y:B[b.n]||0})).sort((p,q)=>q.x+q.y-p.x-p.y),mx=Math.max(...rows.map(q=>Math.max(q.x,q.y))),n=all?rows.length:8,lead=w>=l?c:r;
+  $('panel').innerHTML=`<h2>${w===l?'Empate em número de locais':`${esc(lead.n)} ficou à frente em ${Math.max(w,l)} locais, contra ${Math.min(w,l)}`}</h2>
+  <div class="kp"><div><b><span class="dot" style="display:inline-block"></span>${f(c.t)}</b><span>${esc(c.n)}</span></div><div><b><span class="dot r" style="display:inline-block"></span>${f(r.t)}</b><span>${esc(r.n)}</span></div><div><b>${pc(overlap(c,r),0)}</b><span>de território em comum</span></div></div>
+  <button class="cta" id="riv" style="width:100%;margin-top:16px;min-height:50px">Trocar adversário</button>
+  <div class="sec"><h3>Quem mais divide o mesmo território</h3><p class="sm mut">Candidatos com mais de mil votos e a distribuição mais parecida com a de ${esc(c.n)}.</p><div class="ch">${rivals(c).map(q=>`<button data-r="${q.c.k}"><b>${esc(q.c.n)}</b><br><small class="mut">${esc(q.c.p)}, ${pc(q.o,0)} em comum</small></button>`).join('')}</div></div>
+  <div class="sec"><h3>Bairro a bairro</h3>${rows.slice(0,n).map(q=>`<button class="row" data-b="${esc(q.b)}"><div class="h"><b>${esc(q.b)}</b><small><span class="dot"></span>${f(q.x)} &nbsp; <span class="dot r"></span>${f(q.y)}</small></div><div class="bar t" style="width:${q.x/mx*100}%;margin-top:7px"></div><div class="bar r t" style="width:${q.y/mx*100}%"></div></button>`).join('')}<button class="more" id="more">${all?'Mostrar menos':`Ver os ${rows.length} bairros`}</button></div>${foot('Território em comum compara como os votos de cada um se distribuem pelos locais: 100% seria a mesma distribuição.')}`;
+  $('riv').onclick=()=>picker('r');document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{st.r=e.dataset.r;render()});bindRows()}
+function cadeiras(){const c=K[st.c],S=sim(st.adj),d=st.adj[c.k]||0,base=BASE.el.has(c.k),now=S.el.has(c.k),n=base?search(c.k,{},-1):search(c.k,{},1);
+  const inn=[...S.el].filter(k=>!BASE.el.has(k)),out=[...BASE.el].filter(k=>!S.el.has(k)),ks=Object.keys(st.adj);
+  const bp=Object.fromEntries(BASE.P.map(x=>[x.p,x.s]));
+  $('panel').innerHTML=`<h2>${base?`Cadeira garantida com ${pl(n-1,'voto','votos')} de folga`:n?`${n===1?'Faltou':'Faltaram'} ${pl(n,'voto','votos')} para a cadeira`:'Fora do alcance da simulação'}</h2>
+  <p class="hint">${base?'É quanto o candidato poderia perder e ainda ser eleito, com os demais votos iguais.':'Votos novos para o candidato, com os demais votos iguais.'}</p>
+  <div class="box"><h3>E se ${esc(c.n)} tivesse…</h3><div class="step"><button data-d="-500" aria-label="Menos 500 votos">−500</button><button data-d="-50" aria-label="Menos 50 votos">−50</button><output>${f(c.t+d)}<small>${d?(d>0?'+':'−')+f(Math.abs(d))+' votos':'resultado real'}</small></output><button data-d="50" aria-label="Mais 50 votos">+50</button><button data-d="500" aria-label="Mais 500 votos">+500</button></div>
+  ${!base&&n?`<button class="cta" id="go" style="width:100%;margin-top:12px">Somar os ${f(n)} votos que faltaram</button>`:''}
+  <div class="res">${!ks.length?'<span class="mut">Mude os votos para ver quem entra e quem sai.</span>':`${inn.length||out.length?inn.map(k=>`<p><b>Entra:</b> ${esc(K[k].n)} (${esc(K[k].p)})</p>`).join('')+out.map(k=>`<p><b>Sai:</b> ${esc(K[k].n)} (${esc(K[k].p)})</p>`).join(''):`<p><b>Nenhuma cadeira muda.</b> ${esc(c.n)} ${now?'continua eleito':'continua fora'}.</p>`}`}</div>
+  ${ks.length?`<div class="ch">${ks.map(k=>`<button data-rm="${k}" aria-label="Remover ajuste de ${esc(K[k].n)}">${esc(K[k].n)} <b>${st.adj[k]>0?'+':'−'}${f(Math.abs(st.adj[k]))}</b> ×</button>`).join('')}<button id="clr"><b>Voltar ao resultado real</b></button></div>`:''}</div>
+  <div class="sec"><h3>Casos de 2024 para testar</h3><div class="ch"><button id="x1"><b>PDT com 248 votos a mais</b><br><small class="mut">Votos novos para o 3º colocado do partido</small></button><button id="x2"><b>PRD com votos melhor divididos</b><br><small class="mut">517 votos passam do 1º para o 3º colocado</small></button></div></div>
+  <div class="sec"><h3>Partidos e cadeiras</h3><p class="sm mut">Quociente eleitoral: ${f(S.QE)} votos</p>${[...S.P].sort((a,b)=>b.s-a.s||b.t-a.t).filter(x=>all||x.s||bp[x.p]).map(x=>{const lost=Math.max(0,bp[x.p]-x.s),nx=x.l[x.s],need=nx&&search(nx.k,st.adj,1);return`<div class="row"><div class="h"><b>${esc(x.p)}<span class="sq">${Array.from({length:x.s},(_,i)=>`<i class="${i>=bp[x.p]?'n':''}"></i>`).join('')+'<i class="l"></i>'.repeat(lost)}</span></b><strong>${pl(x.s,'cadeira','cadeiras')}</strong></div><small>${f(x.t)} votos.${need?` Próximo: ${esc(nx.n)}, ${need===1?'faltou':'faltaram'} ${f(need)}`:''}</small></div>`}).join('')}<button class="more" id="more">${all?'Só quem tem cadeira':'Ver todos os partidos'}</button></div>${foot('O cálculo aplica o quociente e as sobras (partido com 80% do quociente, candidato com 20%) e reproduz os 23 eleitos de 2024. Em empate exato, vale o resultado real. É uma simulação, não uma previsão.')}`;
+  const set=(k,v)=>{v=Math.max(-K[k].t,Math.min(60000,v));if(v)st.adj[k]=v;else delete st.adj[k]};
+  document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{const dd=e.dataset.d;set(c.k,d+ +dd);render();document.querySelector(`[data-d="${dd}"]`).focus({preventScroll:true})});
+  document.querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{delete st.adj[e.dataset.rm];render()});
+  if($('go'))$('go').onclick=()=>{st.adj={[c.k]:n};render()};if($('clr'))$('clr').onclick=()=>{st.adj={};render()};
+  $('x1').onclick=()=>{st.c='12123';st.adj={12123:248};fixR();render();scrollTo(0,0)};$('x2').onclick=()=>{st.c='25456';st.adj={25234:-517,25456:517};fixR();render();scrollTo(0,0)};bindRows();hemi(S,c)}
+function hemi(S,c){const R=[[130,10],[92,8],[54,5]],P=[];R.forEach(([r,n])=>{for(let i=0;i<n;i++){const a=Math.PI*(1-i/(n-1));P.push({x:160+r*Math.cos(a),y:150-r*Math.sin(a),a})}});P.sort((a,b)=>b.a-a.a);
+  const seat=[...S.P].sort((a,b)=>(b.p===c.p)-(a.p===c.p)||b.s-a.s||b.t-a.t).flatMap(x=>x.l.slice(0,x.s));
+  $('hemi').innerHTML=`<div><svg viewBox="0 0 320 172" role="img" aria-label="23 cadeiras, ${seat.filter(k=>k.p===c.p).length} do ${esc(c.p)}">${P.map((p,i)=>{const k=seat[i];return k?`<circle cx="${p.x}" cy="${p.y}" r="13" class="${BASE.el.has(k.k)?k.p===c.p?'p':'':'n'}"><title>${esc(k.n)}, ${esc(k.p)}</title></circle>`:''}).join('')}<text x="160" y="152" font-size="30">${seat.length}</text><text x="160" y="169" font-size="12" style="font-weight:600">cadeiras</text></svg><div class="k"><span><i style="background:var(--a)"></i>${esc(c.p)}</span><span><i style="background:var(--land);outline:1px solid var(--mut)"></i>Outros partidos</span><span><i style="background:var(--b)"></i>Entrou na simulação</span></div></div>`}
+const foot=(x='')=>`<footer>${x?x+'<br>':''}Dados públicos do TSE, eleição de 06/10/2024. O bairro é o do local de votação, não o da casa do eleitor.</footer>`;
+
+/* ---------- janelas ---------- */
+const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.x'))dlg.close()});dlg.addEventListener('close',()=>pts.forEach(m=>m.getElement()?.classList.remove('on')));
+function local(i){const l=L[i],o=C.map(c=>({c,v:c.v[i]})).filter(x=>x.v).sort((a,b)=>b.v-a.v),mx=o[0].v,me=[st.c];if(tab==='disputa')me.push(st.r);
+  pts[i].getElement()?.classList.add('on');const show=o.slice(0,6);me.forEach(k=>{if(!show.some(x=>x.c.k===k))show.push({c:K[k],v:K[k].v[i]})});
+  dlg.innerHTML=`<div class="dh"><div><h3 id="dt">${esc(l.n)}</h3><p class="sm mut">${esc(l.b)}, zona ${l.z}. ${f(l.e)} eleitores, ${f(l.v)} votos válidos.</p></div><button class="x" aria-label="Fechar">×</button></div><div class="db">${show.map(x=>{const p=o.findIndex(q=>q.c===x.c)+1,cl=x.c.k===st.c?'':'r',hot=me.includes(x.c.k);return`<button class="row" data-c="${x.c.k}"><div class="h"><b>${p&&p<=20?p+'º ':''}${esc(x.c.n)}</b><strong>${f(x.v)}</strong></div><div class="bar ${cl}" style="width:${x.v/mx*100}%;${hot?'':'background:var(--mut);opacity:.5'}"></div><small>${esc(x.c.p)}, ${pc(x.v/l.v*100)} dos válidos</small></button>`}).join('')}</div>`;
+  dlg.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{dlg.close();choose(e.dataset.c,'c')});dlg.showModal()}
+function picker(w){let only=false,pt='',q='';
+  dlg.innerHTML=`<div class="dh"><div><h3 id="dt">${w==='r'?'Escolha o adversário':'Escolha o candidato'}</h3></div><button class="x" aria-label="Fechar">×</button></div><div style="padding:0 20px"><input id="q" type="search" placeholder="Nome ou número" aria-label="Nome ou número" autocomplete="off" enterkeyhint="search"></div><div class="fl"><button id="oe" aria-pressed="false">Só eleitos</button><select id="op" aria-label="Partido"><option value="">Todos os partidos</option>${Object.keys(PART).sort().map(p=>`<option>${esc(p)}</option>`).join('')}</select></div><div class="db" id="ls"></div>`;
+  const draw=()=>{const r=C.filter(c=>(!only||c.s.startsWith('Eleito'))&&(!pt||c.p===pt)&&(!q||norm(c.n).includes(q)||c.k.startsWith(q))&&!(w==='r'&&c.k===st.c));
+    $('ls').innerHTML=r.slice(0,60).map(c=>`<button class="row" data-c="${c.k}"><div class="h"><b>${esc(c.n)}</b><strong>${f(c.t)}</strong></div><small>${c.k}, ${esc(c.p)}${c.s.startsWith('Eleito')?' <span class="tag">Eleito</span>':''}</small></button>`).join('')+(r.length>60?`<p class="sm mut" style="padding:12px 0">Mais ${f(r.length-60)}. Digite o nome para encontrar.</p>`:'')||'<p style="padding:20px 0">Nenhum candidato com esse nome ou número. Tente só o primeiro nome.</p>';
+    $('ls').querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{dlg.close();choose(e.dataset.c,w)})};
+  $('q').oninput=e=>{q=norm(e.target.value.trim());draw()};$('oe').onclick=e=>{only=!only;e.currentTarget.setAttribute('aria-pressed',only);draw()};$('op').onchange=e=>{pt=e.target.value;draw()};draw();dlg.showModal();if(matchMedia('(hover:hover)').matches)$('q').focus();else dlg.querySelector('.x').focus()}
+function fixR(){if(!st.r||st.r===st.c)st.r=rivals(K[st.c])[0].c.k}
+function choose(k,w){if(w==='r'&&k!==st.c)st.r=k;else if(w==='c'){st.c=k;st.r=null;st.adj={}}fixR();all=false;render();if(tab!=='cadeiras')home();scrollTo(0,0);}
+
+/* ---------- ciclo ---------- */
+function render(){const c=K[st.c];$('pName').textContent=c.n;$('pMeta').textContent=`${c.k}, ${c.p}. ${sit(c)}`;
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));const m=tab!=='cadeiras';$('mapbox').hidden=!m;$('hemi').hidden=m;
+  ({mapa:territorio,disputa,cadeiras})[tab]();if(m)paint()}
+function go(t){if(!['mapa','disputa','cadeiras'].includes(t))t='mapa';const was=tab;tab=t;all=false;render();if(was==='cadeiras'&&t!=='cadeiras'){map.invalidateSize({pan:false});home()}scrollTo(0,0)}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{go(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)});
+addEventListener('hashchange',()=>C&&go(location.hash.slice(1)));
+const L0=window.L;
+async function start(d){try{
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
+  [L,C,LEG,GEO]=await Promise.all(['locais','candidatos','legendas','mapa'].map(x=>get(x+'.json')));
+  LEG.forEach(l=>{PART[l.p]={v:l.l,c:[]};TOT+=l.l});
+  C.forEach(c=>{K[c.k]=c;c.v=Array(L.length).fill(0);for(let i=0;i<c.d.length;i+=2)c.v[c.d[i]]=c.d[i+1];PART[c.p].v+=c.t;PART[c.p].c.push(c);TOT+=c.t});
+  const o={};L.forEach(l=>{const b=o[l.b]??={n:l.b,v:0,x:0,y:0,e:0};b.v+=l.v;b.e+=l.e;b.x+=l.x*l.e;b.y+=l.y*l.e});BA=Object.values(o).sort((a,b)=>b.e-a.e);BA.forEach(b=>{b.x/=b.e;b.y/=b.e});
+  BASE=sim({});const s=d;if(s&&K[s.c]){st.c=s.c;if(K[s.r])st.r=s.r;if(s.adj)st.adj=s.adj}fixR();
+  mkMap();$('pick').onclick=()=>picker('c');$('fit').onclick=()=>{focus([...L.keys()])};
+  const h=location.hash.slice(1);if(h==='disputa'||h==='cadeiras')tab=h;render();if(tab!=='cadeiras')home();window.__t={sim,search,K,C,BASE};
+}catch(e){console.error(e);$('pMeta').textContent='';$('pName').textContent='Não foi possível carregar';$('panel').innerHTML='<h2>Os dados não carregaram</h2><p class="hint">Confira a conexão e recarregue a página.</p>'}}
+start();
+}
+</script></body></html>
